@@ -39,7 +39,12 @@ app = Flask(__name__, static_folder=str(BASE_DIR / 'frontend'), static_url_path=
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 
-DATABASE_FOLDER = str(BASE_DIR / 'database')
+# ---------------- RENDER DISK FIX ----------------
+if os.getenv('RENDER'):
+    DATABASE_FOLDER = '/var/data'
+else:
+    DATABASE_FOLDER = str(BASE_DIR / 'database')
+
 os.makedirs(DATABASE_FOLDER, exist_ok=True)
 SESSIONS_FILE = os.path.join(DATABASE_FOLDER, 'chat_sessions.json')
 UPLOAD_FOLDER = os.path.join(DATABASE_FOLDER, 'uploaded_pdfs')
@@ -194,7 +199,6 @@ def chat_stream():
                         chat_sessions[session_id]["history"].append({"role": "ai", "text": full_answer})
                         save_json(SESSIONS_FILE, chat_sessions) 
                 
-                # Smart Sources Fetching from ChromaDB
                 cited_pages = re.findall(r'\[Page\s*(\d+)\]', full_answer)
                 sources = []
                 
